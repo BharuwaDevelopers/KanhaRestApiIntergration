@@ -83,8 +83,7 @@ public class RestAdapter {
         if (!mJson.has("password") || mJson.isNull("password") || mJson.optString("password", "").trim().isEmpty()) {
             return "{\"status\": \"error\", \"message\": \"password parameter is required\"}";
         }
-        if (!mJson.has("unitCode") || mJson.isNull("unitCode") ||
-            mJson.optString("unitCode", "").trim().isEmpty()) {
+        if (!mJson.has("plant_code") || mJson.isNull("plant_code") || mJson.optString("plant_code", "").trim().isEmpty()) {
             return "{\"status\": \"error\", \"message\": \"plant_code parameter is required\"}";
         }
         if (!mJson.has("company_name") || mJson.isNull("company_name") ||
@@ -102,7 +101,7 @@ public class RestAdapter {
         String user = mJson.getString("user");
         String password = mJson.getString("password");
         String refdocNo = mJson.getString("refdoc_no");
-        String plantCode = mJson.getString("unitCode");
+        String plantCode = mJson.getString("plant_code");
         String masterType = mJson.optString("mastertype", "");
         String company_name = mJson.optString("company_name", "");
 
@@ -258,7 +257,7 @@ public class RestAdapter {
 
                         } else if ("Route".equalsIgnoreCase(masterType)) {
                             String selectSql =
-                                "SELECT route_code,route_descp,distance,route_duration_frm,route_duration_to,chilling_cent_cd,status,object_version_number,mgr_distance,evng_distance,UNIT_CD FROM route_master where UNIT_CD=?";
+                                "SELECT route_code,route_descp,distance,route_duration_frm,route_duration_to,chilling_cent_cd,status,object_version_number,mgr_distance,evng_distance,UNIT_CD  FROM route_master where nvl(API_FLAG,'N')='N' and  UNIT_CD=?";
                             String updateSql = "update route_master set API_REFNo=? where ROUTE_CODE=?";
 
                             ArrayList<RouteMasterDetails> routeList = new ArrayList<RouteMasterDetails>();
@@ -884,7 +883,7 @@ public class RestAdapter {
                                 jsonobjectDtl.getString("Measurement_Mode") + "','" + jsonobjectDtl.getString("SHIFT") +
                                 "','" + jsonobjectDtl.getString("RATE") + "','" + jsonobjectDtl.getString("itemCode") +
                                 "'," + "'0','0','E','Admin',SYSDATE,'Admin',SYSDATE)";
-                            System.out.println("insertDetailsQuery--" + insertDetailsQuery);
+                          //  System.out.println("insertDetailsQuery--" + insertDetailsQuery);
                             stmt2.addBatch(insertDetailsQuery);
                         }
                     }
@@ -1357,7 +1356,7 @@ public class RestAdapter {
                                     "'0','0','E','" + empCode + "',SYSDATE,'" + empCode + "',SYSDATE,'" + ApiRefno +
                                     "','Y','" + primeryId + "','" + can + "','" + route_Code + "','" + company_name +
                                     "')";
-                                System.out.println("insertDetailsQuery--" + insertDetailsQuery);
+                               // System.out.println("insertDetailsQuery--" + insertDetailsQuery);
                                 stmt2.addBatch(insertDetailsQuery);
                             } catch (Exception ex) {
                                 errorMsgObj.setStatusCode(500);
@@ -1919,7 +1918,7 @@ public class RestAdapter {
                                     primeryId + "','" + route_Code + "','" + rcans + "','" + acans + "','" + sampleid +
                                     "',null," + rejecT_QTY + ",'" + adulteration_STATUS + "','" + remark + "','" +
                                     company_name + "')";
-                                System.out.println("insertDetailsQuery--" + insertDetailsQuery);
+                               // System.out.println("insertDetailsQuery--" + insertDetailsQuery);
 
                                 stmt2.addBatch(insertDetailsQuery);
                             } catch (Exception ex) {
@@ -2453,7 +2452,7 @@ public class RestAdapter {
                                     "'0','0','E','" + empCode + "',SYSDATE,'Admin',SYSDATE,'" + ApiRefno + "','Y','" +
                                     primeryId + "','" + route_Code + "','" + rcans + "','" + acans + "','" + sampleid +
                                     "',null)";
-                                System.out.println("insertDetailsQuery--" + insertDetailsQuery);
+                               // System.out.println("insertDetailsQuery--" + insertDetailsQuery);
 
                                 stmt2.addBatch(insertDetailsQuery);
                             } catch (Exception ex) {
