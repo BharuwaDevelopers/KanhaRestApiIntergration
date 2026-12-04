@@ -1105,7 +1105,7 @@ public class RestAdapter {
 //            String jsonInputString =
 //                "{\"user\":\"" + userName + "\",\"password\":\"" + password +
 //                "\",\"collectiontype\":\"vendor\",\"refdoc_no\":\"0\",\"unitCode\":\"" + unitCodeFromPage + "\"}";
-                  String jsonInputString ="{\"user\":\"" + userName +"\",\"password\":\"" + password +"\",\"collectiontype\":\"vendor\"" +",\"refdoc_no\":\"0\"" +",\"unitCode\":\"" + unitCodeFromPage +"\",\"company_name\":\"" + company_name + "\"}";
+                  String jsonInputString ="{\"user\":\"" + userName +"\",\"password\":\"" + password +"\",\"collectiontype\":\"vendor\"" +",\"refdoc_no\":\"0\"" +",\"Plant_Code\":\"" + unitCodeFromPage +"\",\"company_name\":\"" + company_name + "\"}";
             try (OutputStream os = con.getOutputStream()) {
                 byte[] input = jsonInputString.getBytes("utf-8");
                 os.write(input, 0, input.length);
@@ -1595,7 +1595,7 @@ public class RestAdapter {
 //            String jsonInputString =
 //                "{\"user\":\"" + userName + "\",\"password\":\"" + password +
 //                "\",\"collectiontype\":\"RMRD\",\"refdoc_no\":\"0\",\"unitCode\":\"" + unitCodeFromPage + "\"}";
-            String jsonInputString ="{\"user\":\"" + userName +"\",\"password\":\"" + password +"\",\"collectiontype\":\"RMRD\"" +",\"refdoc_no\":\"0\"" +",\"unitCode\":\"" + unitCodeFromPage +"\",\"company_name\":\"" + company_name + "\"}";
+            String jsonInputString ="{\"user\":\"" + userName +"\",\"password\":\"" + password +"\",\"collectiontype\":\"RMRD\"" +",\"refdoc_no\":\"0\"" +",\"Plant_Code\":\"" + unitCodeFromPage +"\",\"company_name\":\"" + company_name + "\"}";
             try (OutputStream os = con.getOutputStream()) {
                 byte[] input = jsonInputString.getBytes("utf-8");
                 os.write(input, 0, input.length);
@@ -2154,7 +2154,7 @@ public class RestAdapter {
             con.setDoOutput(true);
             String jsonInputString =
                 "{\"user\":\"" + userName + "\",\"password\":\"" + password +
-                "\",\"collectiontype\":\"DISPATCH\",\"refdoc_no\":\"0\",\"unitCode\":\"" + unitCodeFromPage + "\"}";
+                "\",\"collectiontype\":\"DISPATCH\",\"refdoc_no\":\"0\",\"Plant_Code\":\"" + unitCodeFromPage + "\"}";
             try (OutputStream os = con.getOutputStream()) {
                 byte[] input = jsonInputString.getBytes("utf-8");
                 os.write(input, 0, input.length);
