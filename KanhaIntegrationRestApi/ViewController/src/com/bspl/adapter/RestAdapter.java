@@ -53,11 +53,15 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class RestAdapter {
+    String api_data_type = null;
+
     private static final Gson GSON = new Gson();
     private static final String INVALID_KEY_RESPONSE =
         "{\"status\": \"error\", \"message\": \"api-key parameter is required\"}";
 
     public String getMasterDetails(String apiKey, String mstDetails) throws JSONException, Exception {
+
+        String batchNoComm = null;
         ErrorMsg errorMsgObj = new ErrorMsg();
 
         if (apiKey == null || apiKey.trim().isEmpty()) {
@@ -83,7 +87,8 @@ public class RestAdapter {
         if (!mJson.has("password") || mJson.isNull("password") || mJson.optString("password", "").trim().isEmpty()) {
             return "{\"status\": \"error\", \"message\": \"password parameter is required\"}";
         }
-        if (!mJson.has("plant_code") || mJson.isNull("plant_code") || mJson.optString("plant_code", "").trim().isEmpty()) {
+        if (!mJson.has("plant_code") || mJson.isNull("plant_code") ||
+            mJson.optString("plant_code", "").trim().isEmpty()) {
             return "{\"status\": \"error\", \"message\": \"plant_code parameter is required\"}";
         }
         if (!mJson.has("company_name") || mJson.isNull("company_name") ||
@@ -103,7 +108,7 @@ public class RestAdapter {
         String refdocNo = mJson.getString("refdoc_no");
         String plantCode = mJson.getString("plant_code");
         String masterType = mJson.optString("mastertype", "");
-        String company_name = mJson.optString("company_name", "");
+        String company_name = mJson.optString("company_name", "").toUpperCase();
 
         String json = "";
         int i = 0;
@@ -111,7 +116,7 @@ public class RestAdapter {
         String sb = dateFormat.format(new Date());
 
         String authSql =
-            "select * from API_Authorisation where API_USER_CODE=? and api_user_password=? and API_HEAD_KEY=? and API_COMPANY_NAME=? and STATUS='Y' and AUTH_TYPE='MASTER'";
+            "select * from API_Authorisation where API_USER_CODE=? and api_user_password=? and API_HEAD_KEY=? and upper(API_COMPANY_NAME)=upper(?) and STATUS='Y' and AUTH_TYPE='MASTER'";
 
         try (Connection conn = getStartConnection();
              PreparedStatement stmt2 = conn.prepareStatement(authSql)) {
@@ -129,18 +134,45 @@ public class RestAdapter {
 
                     if ("0".equalsIgnoreCase(refdocNo)) {
                         if ("Society".equalsIgnoreCase(masterType)) {
+                            String docRefNo = null;
+
+                            //                            String selectSql =
+                            //                                "SELECT A.UNIT_CD,A.SOCIETY_CENT_CD,B.SOCIETY_CENT_DESP,D.CHILLING_CENT_CD,E.CHILLING_CENT_DESP,B.ADDRESS,B.CITY_CD,B.DISTRICT_CD,\n" +
+                            //                                "B.PHONE_NO,B.EMAIL,B.GST_NO,B.PAN_NO,B.CONTACT_PERSON,B.FSSI_LICENSE_NO,B.OLD_SOCIETY_CENT_CD,F.STATUS,\n" +
+                            //                                "A.ROUTE_CODE,C.ROUTE_DESCP,A.FROM_DATE,A.TO_DATE,B.OBJECT_VERSION_NUMBER\n" +
+                            //                                "FROM SOCIETY_RUTE_MAP A\n" +
+                            //                                "JOIN SOCIETY_CENTER_MST B ON (A.UNIT_CD = B.UNIT_CD AND A.SOCIETY_CENT_CD = B.SOCIETY_CENT_CD)\n" +
+                            //                                "JOIN SOCIETY_CENTER_DTL F ON (A.UNIT_CD = F.UNIT_CD AND B.LINE_ID = F.LINE_ID)\n" +
+                            //                                "JOIN ROUTE_MASTER C ON (A.UNIT_CD = C.UNIT_CD AND A.ROUTE_CODE = C.ROUTE_CODE)\n" +
+                            //                                "JOIN SOCIETY_CHILL_VEND_MAP D ON (A.UNIT_CD = D.UNIT_CD AND A.SOCIETY_CENT_CD = D.SOCIETY_CENT_CD)\n" +
+                            //                                "JOIN CHILLING_MASTER E ON (D.UNIT_CD = E.UNIT_CD AND D.CHILLING_CENT_CD = E.CHILLING_CENT_CD)\n" +
+                            //                                "WHERE A.UNIT_CD=? AND TRUNC(SYSDATE) BETWEEN A.FROM_DATE AND A.TO_DATE AND\n" +
+                            //                                "NVL(F.STATUS,'N')='Y' AND NVL(B.API_FLAG,'N')='N'";
+
                             String selectSql =
                                 "SELECT A.UNIT_CD,A.SOCIETY_CENT_CD,B.SOCIETY_CENT_DESP,D.CHILLING_CENT_CD,E.CHILLING_CENT_DESP,B.ADDRESS,B.CITY_CD,B.DISTRICT_CD,\n" +
                                 "B.PHONE_NO,B.EMAIL,B.GST_NO,B.PAN_NO,B.CONTACT_PERSON,B.FSSI_LICENSE_NO,B.OLD_SOCIETY_CENT_CD,F.STATUS,\n" +
-                                "A.ROUTE_CODE,C.ROUTE_DESCP,A.FROM_DATE,A.TO_DATE,B.OBJECT_VERSION_NUMBER\n" +
+                                "A.ROUTE_CODE,C.ROUTE_DESCP,A.FROM_DATE,A.TO_DATE,B.OBJECT_VERSION_NUMBER, 'FARMER' API_DATA_TYPE\n" +
                                 "FROM SOCIETY_RUTE_MAP A\n" +
                                 "JOIN SOCIETY_CENTER_MST B ON (A.UNIT_CD = B.UNIT_CD AND A.SOCIETY_CENT_CD = B.SOCIETY_CENT_CD)\n" +
                                 "JOIN SOCIETY_CENTER_DTL F ON (A.UNIT_CD = F.UNIT_CD AND B.LINE_ID = F.LINE_ID)\n" +
                                 "JOIN ROUTE_MASTER C ON (A.UNIT_CD = C.UNIT_CD AND A.ROUTE_CODE = C.ROUTE_CODE)\n" +
                                 "JOIN SOCIETY_CHILL_VEND_MAP D ON (A.UNIT_CD = D.UNIT_CD AND A.SOCIETY_CENT_CD = D.SOCIETY_CENT_CD)\n" +
                                 "JOIN CHILLING_MASTER E ON (D.UNIT_CD = E.UNIT_CD AND D.CHILLING_CENT_CD = E.CHILLING_CENT_CD)\n" +
-                                "WHERE A.UNIT_CD=? AND TRUNC(SYSDATE) BETWEEN A.FROM_DATE AND A.TO_DATE AND\n" +
-                                "NVL(F.STATUS,'N')='Y' AND NVL(B.API_FLAG,'N')='N'";
+                                "WHERE  TRUNC(SYSDATE) BETWEEN A.FROM_DATE AND A.TO_DATE AND\n" +
+                                "NVL(F.STATUS,'N')='Y' AND NVL(B.API_FLAG,'N')='N'  and upper(B.API_FARMER) = upper(?) and a.UNIT_CD = ? " +
+                                "union all \n" +
+                                "SELECT A.UNIT_CD,A.SOCIETY_CENT_CD,B.SOCIETY_CENT_DESP,D.CHILLING_CENT_CD,E.CHILLING_CENT_DESP,B.ADDRESS,B.CITY_CD,B.DISTRICT_CD,\n" +
+                                "B.PHONE_NO,B.EMAIL,B.GST_NO,B.PAN_NO,B.CONTACT_PERSON,B.FSSI_LICENSE_NO,B.OLD_SOCIETY_CENT_CD,F.STATUS,\n" +
+                                "A.ROUTE_CODE,C.ROUTE_DESCP,A.FROM_DATE,A.TO_DATE,B.OBJECT_VERSION_NUMBER, 'RM_RD' API_DATA_TYPE\n" +
+                                "FROM SOCIETY_RUTE_MAP A\n" +
+                                "JOIN SOCIETY_CENTER_MST B ON (A.UNIT_CD = B.UNIT_CD AND A.SOCIETY_CENT_CD = B.SOCIETY_CENT_CD)\n" +
+                                "JOIN SOCIETY_CENTER_DTL F ON (A.UNIT_CD = F.UNIT_CD AND B.LINE_ID = F.LINE_ID)\n" +
+                                "JOIN ROUTE_MASTER C ON (A.UNIT_CD = C.UNIT_CD AND A.ROUTE_CODE = C.ROUTE_CODE)\n" +
+                                "JOIN SOCIETY_CHILL_VEND_MAP D ON (A.UNIT_CD = D.UNIT_CD AND A.SOCIETY_CENT_CD = D.SOCIETY_CENT_CD)\n" +
+                                "JOIN CHILLING_MASTER E ON (D.UNIT_CD = E.UNIT_CD AND D.CHILLING_CENT_CD = E.CHILLING_CENT_CD)\n" +
+                                "WHERE  TRUNC(SYSDATE) BETWEEN A.FROM_DATE AND A.TO_DATE AND\n" +
+                                "NVL(F.STATUS,'N')='Y' AND NVL(B.API_RMRD_FLAG,'N')='N'  and upper(B.API_RMRD) = upper(?) and a.UNIT_CD = ?";
 
                             String updateSql = "update society_center_mst set API_REFNo=? where SOCIETY_CENT_CD=?";
 
@@ -148,8 +180,13 @@ public class RestAdapter {
 
                             try (PreparedStatement stmt = conn.prepareStatement(selectSql);
                                  PreparedStatement updateStmt = conn.prepareStatement(updateSql)) {
-
-                                stmt.setString(1, plantCode);
+                                stmt.setString(1, company_name);
+                                stmt.setString(2, plantCode);
+                                stmt.setString(3, company_name);
+                                stmt.setString(4, plantCode);
+                                String api_data_type_last = null;
+                                int k = 0;
+                                ArrayList<String> society_cent_cdIdList = new ArrayList<>();
                                 try (ResultSet rs = stmt.executeQuery()) {
                                     while (rs.next()) {
                                         i++;
@@ -177,8 +214,29 @@ public class RestAdapter {
                                         result.setObject_version_number(rs.getInt("object_version_number"));
                                         societyList.add(result);
 
-                                        updateStmt.setString(1, sb);
+                                        api_data_type = null;
+                                        api_data_type = rs.getString("API_DATA_TYPE");
+                                        if (api_data_type_last != null && k == 0 &&
+                                            !api_data_type_last.equalsIgnoreCase(api_data_type)) {
+                                            docRefNo = api_data_type_last + sb + "&$" + api_data_type + sb;
+                                            k++;
+                                            System.out.println("docRefNo--->" + docRefNo);
+                                        }
+                                        society_cent_cdIdList.add(rs.getString("society_cent_cd"));
+                                        updateStmt.setString(1, api_data_type + sb);
                                         updateStmt.setString(2, rs.getString("society_cent_cd"));
+                                        updateStmt.addBatch();
+                                        api_data_type_last = api_data_type;
+                                    }
+                                }
+
+
+                                if (docRefNo != null) {
+                                    // System.out.println("lineIdList.size()----->" + chilling_cent_cdIdList.size());
+                                    batchNoComm = "comm" + sb;
+                                    for (int j = 0; j < society_cent_cdIdList.size(); j++) {
+                                        updateStmt.setString(1, batchNoComm);
+                                        updateStmt.setString(2, society_cent_cdIdList.get(j));
                                         updateStmt.addBatch();
                                     }
                                 }
@@ -192,28 +250,55 @@ public class RestAdapter {
                                     }
                                 }
                             }
-                            errorMsgObj.setMessage("Successfully! All records has been fetched.");
-                            errorMsgObj.setRefDocNo(sb);
+                            errorMsgObj.setMessage("Successfully! All records has been fetched." + i);
+                            if (docRefNo != null) {
+                                errorMsgObj.setRefDocNo(batchNoComm);
+                            } else {
+                                errorMsgObj.setRefDocNo(api_data_type + sb);
+                            }
                             errorMsgObj.setSocietyDetails(societyList);
 
                         } else if ("chilling".equalsIgnoreCase(masterType)) {
+                            //                            String selectSql =
+                            //                                "select a.unit_cd,a.chilling_cent_cd,a.chilling_cent_desp,a.address,a.city_cd,a.district_cd,\n" +
+                            //                                "a.phone_no,a.email,a.gst_no,a.pan_no,a.contact_person,a.fssi_license_no,\n" +
+                            //                                "a.old_chilling_cent_cd,a.own_comp_flg,b.status,a.object_version_number\n" +
+                            //                                "from chilling_master a\n" +
+                            //                                "join chilling_detail b on a.line_id=b.line_id and a.UNIT_CD=b.UNIT_CD and b.status='Y'\n" +
+                            //                                "where trunc(sysdate) between nvl(b.from_date,trunc(sysdate)) and nvl(b.to_dt,trunc(sysdate))\n" +
+                            //                                "and a.UNIT_CD=?";
+
                             String selectSql =
-                                "select a.unit_cd,a.chilling_cent_cd,a.chilling_cent_desp,a.address,a.city_cd,a.district_cd,\n" +
+                                "select  a.unit_cd,a.chilling_cent_cd,a.chilling_cent_desp,a.address,a.city_cd,a.district_cd,\n" +
                                 "a.phone_no,a.email,a.gst_no,a.pan_no,a.contact_person,a.fssi_license_no,\n" +
-                                "a.old_chilling_cent_cd,a.own_comp_flg,b.status,a.object_version_number\n" +
+                                "a.old_chilling_cent_cd,a.own_comp_flg,b.status,a.object_version_number, 'FARMER' API_DATA_TYPE\n" +
+                                "from chilling_master a\n" +
+                                " join chilling_detail b on a.line_id=b.line_id and a.UNIT_CD=b.UNIT_CD and b.status='Y'\n" +
+                                " where trunc(sysdate) between nvl(b.from_date,trunc(sysdate)) and nvl(b.to_dt,trunc(sysdate))\n" +
+                                " and NVL(A.API_FLAG, 'N') = 'N' and upper(a.API_FARMER) = upper(?) and a.UNIT_CD = ?\n" +
+                                "  union all \n" +
+                                "select a.unit_cd,a.chilling_cent_cd,a.chilling_cent_desp,a.address,a.city_cd,a.district_cd,\n" +
+                                " a.phone_no,a.email,a.gst_no,a.pan_no,a.contact_person,a.fssi_license_no,\n" +
+                                " a.old_chilling_cent_cd,a.own_comp_flg,b.status,a.object_version_number, 'RM_RD' API_DATA_TYPE\n" +
                                 "from chilling_master a\n" +
                                 "join chilling_detail b on a.line_id=b.line_id and a.UNIT_CD=b.UNIT_CD and b.status='Y'\n" +
-                                "where trunc(sysdate) between nvl(b.from_date,trunc(sysdate)) and nvl(b.to_dt,trunc(sysdate))\n" +
-                                "and a.UNIT_CD=?";
+                                " where trunc(sysdate) between nvl(b.from_date,trunc(sysdate)) and nvl(b.to_dt,trunc(sysdate))\n" +
+                                " and  NVL(A.API_RMRD_FLAG, 'N') = 'N' and upper(a.API_RMRD) = upper(?) and a.UNIT_CD = ?";
 
                             String updateSql = "update chilling_master set API_REFNo=? where CHILLING_CENT_CD=?";
 
                             ArrayList<ChillingMstDetails> chillingList = new ArrayList<ChillingMstDetails>();
-
+                            String docRefNo = null;
                             try (PreparedStatement stmt = conn.prepareStatement(selectSql);
                                  PreparedStatement updateStmt = conn.prepareStatement(updateSql)) {
 
-                                stmt.setString(1, plantCode);
+                                stmt.setString(1, company_name);
+                                stmt.setString(2, plantCode);
+                                stmt.setString(3, company_name);
+                                stmt.setString(4, plantCode);
+                                String api_data_type_last = null;
+                                int k = 0;
+                                ArrayList<String> chilling_cent_cdIdList = new ArrayList<>();
                                 try (ResultSet rs = stmt.executeQuery()) {
                                     while (rs.next()) {
                                         i++;
@@ -236,8 +321,29 @@ public class RestAdapter {
                                         result.setObject_version_number(rs.getInt("object_version_number"));
                                         chillingList.add(result);
 
-                                        updateStmt.setString(1, sb);
+                                        api_data_type = null;
+                                        api_data_type = rs.getString("API_DATA_TYPE");
+                                        if (api_data_type_last != null && k == 0 &&
+                                            !api_data_type_last.equalsIgnoreCase(api_data_type)) {
+                                            docRefNo = api_data_type_last + sb + "&$" + api_data_type + sb;
+                                            k++;
+                                            System.out.println("docRefNo--->" + docRefNo);
+                                        }
+                                        chilling_cent_cdIdList.add(rs.getString("chilling_cent_cd"));
+                                        updateStmt.setString(1, api_data_type + sb);
                                         updateStmt.setString(2, rs.getString("chilling_cent_cd"));
+                                        updateStmt.addBatch();
+                                        api_data_type_last = api_data_type;
+                                    }
+                                }
+
+
+                                if (docRefNo != null) {
+                                    // System.out.println("lineIdList.size()----->" + chilling_cent_cdIdList.size());
+                                    batchNoComm = "comm" + sb;
+                                    for (int j = 0; j < chilling_cent_cdIdList.size(); j++) {
+                                        updateStmt.setString(1, batchNoComm);
+                                        updateStmt.setString(2, chilling_cent_cdIdList.get(j));
                                         updateStmt.addBatch();
                                     }
                                 }
@@ -251,13 +357,30 @@ public class RestAdapter {
                                     }
                                 }
                             }
-                            errorMsgObj.setMessage("Successfully! All records has been fetched.");
-                            errorMsgObj.setRefDocNo(sb);
+                            errorMsgObj.setMessage("Successfully! All records has been fetched." + i);
+                            if (docRefNo != null) {
+                                errorMsgObj.setRefDocNo(batchNoComm);
+                            } else {
+                                errorMsgObj.setRefDocNo(api_data_type + sb);
+                            }
                             errorMsgObj.setChillingdetails(chillingList);
 
                         } else if ("Route".equalsIgnoreCase(masterType)) {
+                            // String selectSql ="SELECT route_code,route_descp,distance,route_duration_frm,route_duration_to,chilling_cent_cd,status,object_version_number,mgr_distance,evng_distance,UNIT_CD  FROM route_master where nvl(API_FLAG,'N')='N' and  UNIT_CD=?";
+                            String docRefNo = null;
                             String selectSql =
-                                "SELECT route_code,route_descp,distance,route_duration_frm,route_duration_to,chilling_cent_cd,status,object_version_number,mgr_distance,evng_distance,UNIT_CD  FROM route_master where nvl(API_FLAG,'N')='N' and  UNIT_CD=?";
+                                "SELECT a.route_code,a.route_descp,a.distance,a.route_duration_frm,a.route_duration_to,a.chilling_cent_cd,a.status,a.object_version_number,\n" +
+                                "a.mgr_distance,a.evng_distance,a.UNIT_CD,'FARMER' API_DATA_TYPE\n" +
+                                "FROM route_master a \n" +
+                                "join chilling_master b on (a.chilling_cent_cd = b.chilling_cent_cd)\n" +
+                                "where NVL(A.API_FLAG, 'N') = 'N' and upper(b.API_FARMER) = upper(?) and a.UNIT_CD = ?\n" +
+                                "union all\n" +
+                                "SELECT a.route_code,a.route_descp,a.distance,a.route_duration_frm,a.route_duration_to,a.chilling_cent_cd,a.status,a.object_version_number,\n" +
+                                "a.mgr_distance,a.evng_distance,a.UNIT_CD ,'RM_RD' API_DATA_TYPE\n" +
+                                "FROM route_master a \n" +
+                                "join chilling_master b on (a.chilling_cent_cd = b.chilling_cent_cd)\n" +
+                                "where NVL(A.API_RMRD_FLAG, 'N') = 'N' and upper(b.API_RMRD) = upper(?) and a.UNIT_CD = ?";
+
                             String updateSql = "update route_master set API_REFNo=? where ROUTE_CODE=?";
 
                             ArrayList<RouteMasterDetails> routeList = new ArrayList<RouteMasterDetails>();
@@ -265,7 +388,14 @@ public class RestAdapter {
                             try (PreparedStatement stmt = conn.prepareStatement(selectSql);
                                  PreparedStatement updateStmt = conn.prepareStatement(updateSql)) {
 
-                                stmt.setString(1, plantCode);
+                                stmt.setString(1, company_name);
+                                stmt.setString(2, plantCode);
+                                stmt.setString(3, company_name);
+                                stmt.setString(4, plantCode);
+                                String api_data_type_last = null;
+                                ArrayList<String> routeIdList = new ArrayList<>();
+                                int k = 0;
+
                                 try (ResultSet rs = stmt.executeQuery()) {
                                     while (rs.next()) {
                                         i++;
@@ -281,9 +411,29 @@ public class RestAdapter {
                                         result.setEvng_distance(rs.getString("evng_distance"));
                                         result.setUnitCode(rs.getString("UNIT_CD"));
                                         routeList.add(result);
-
-                                        updateStmt.setString(1, sb);
+                                        api_data_type = null;
+                                        api_data_type = rs.getString("API_DATA_TYPE");
+                                        if (api_data_type_last != null && k == 0 &&
+                                            !api_data_type_last.equalsIgnoreCase(api_data_type)) {
+                                            docRefNo = api_data_type_last + sb + "&$" + api_data_type + sb;
+                                            k++;
+                                            System.out.println("docRefNo--->" + docRefNo);
+                                        }
+                                        routeIdList.add(rs.getString("route_code"));
+                                        updateStmt.setString(1, api_data_type + sb);
                                         updateStmt.setString(2, rs.getString("route_code"));
+                                        updateStmt.addBatch();
+                                        api_data_type_last = api_data_type;
+                                    }
+                                }
+
+                                if (docRefNo != null) {
+                                    System.out.println("lineIdList.size()----->" + routeIdList.size());
+                                    batchNoComm = "comm" + sb;
+                                    for (int j = 0; j < routeIdList.size(); j++) {
+                                        System.out.println("Index " + j + ": " + routeIdList.get(j));
+                                        updateStmt.setString(1, batchNoComm);
+                                        updateStmt.setString(2, routeIdList.get(j));
                                         updateStmt.addBatch();
                                     }
                                 }
@@ -297,13 +447,30 @@ public class RestAdapter {
                                     }
                                 }
                             }
-                            errorMsgObj.setMessage("Successfully! All records has been fetched.");
-                            errorMsgObj.setRefDocNo(sb);
+                            errorMsgObj.setMessage("Successfully! All records has been fetched." + i);
+                            if (docRefNo != null) {
+                                errorMsgObj.setRefDocNo(batchNoComm);
+                            } else {
+                                errorMsgObj.setRefDocNo(api_data_type + sb);
+                            }
                             errorMsgObj.setRouteMasterDetails(routeList);
 
                         } else if ("Vendor".equalsIgnoreCase(masterType)) {
+                            //String selectSql ="SELECT A.vendor_id, A.vendor_code, A.NAME AS vendor_name,A.registeration_date, A.pan_no, A.gst_reg_no, A.aadhar_card, A.father_husband_name, A.farmer_local_code, A.cast_category, A.sex_gender, A.ven_type_code, A.ven_type, C.contact_person, C.address1, C.city, C.STATE, C.city_code, B.bank_name, B.bank_ac_no, B.bank_ifcs_code, A.vendor_status, D.society_cent_cd, E.route_code, F.chilling_cent_cd, A.object_version_number FROM vendor_master A LEFT JOIN vendor_bank_detail B ON A.vendor_code = B.ven_cd  JOIN vendor_regd_address C ON A.vendor_code = C.vendor_code  JOIN society_farmer_ven_map D ON A.vendor_code = D.farmer_ven_cd JOIN (SELECT DISTINCT society_cent_cd, route_code  FROM society_rute_map where UNIT_CD=?) E ON D.society_cent_cd = E.society_cent_cd JOIN (SELECT DISTINCT society_cent_cd, chilling_cent_cd FROM society_chill_vend_map where UNIT_CD=?) F ON D.society_cent_cd = F.society_cent_cd  WHERE A.ven_type = 'F' AND A.vendor_status = 'OK' AND A.QA_STATUS = 'Y'  AND trunc(D.TO_DT) >= trunc(SYSDATE) AND A.api_flag = 'N' and  d.UNIT_CD=?";
+
                             String selectSql =
-                                "SELECT A.vendor_id, A.vendor_code, A.NAME AS vendor_name,A.registeration_date, A.pan_no, A.gst_reg_no, A.aadhar_card, A.father_husband_name, A.farmer_local_code, A.cast_category, A.sex_gender, A.ven_type_code, A.ven_type, C.contact_person, C.address1, C.city, C.STATE, C.city_code, B.bank_name, B.bank_ac_no, B.bank_ifcs_code, A.vendor_status, D.society_cent_cd, E.route_code, F.chilling_cent_cd, A.object_version_number FROM vendor_master A LEFT JOIN vendor_bank_detail B ON A.vendor_code = B.ven_cd  JOIN vendor_regd_address C ON A.vendor_code = C.vendor_code  JOIN society_farmer_ven_map D ON A.vendor_code = D.farmer_ven_cd JOIN (SELECT DISTINCT society_cent_cd, route_code  FROM society_rute_map where UNIT_CD=?) E ON D.society_cent_cd = E.society_cent_cd JOIN (SELECT DISTINCT society_cent_cd, chilling_cent_cd FROM society_chill_vend_map where UNIT_CD=?) F ON D.society_cent_cd = F.society_cent_cd  WHERE A.ven_type = 'F' AND A.vendor_status = 'OK' AND A.QA_STATUS = 'Y'  AND trunc(D.TO_DT) >= trunc(SYSDATE) AND A.api_flag = 'N' and  d.UNIT_CD=?";
+                                "SELECT A.vendor_id, A.vendor_code, A.NAME AS vendor_name,A.registeration_date, A.pan_no, A.gst_reg_no, A.aadhar_card, A.father_husband_name, \n" +
+                                "A.farmer_local_code, A.cast_category, A.sex_gender, A.ven_type_code, A.ven_type, C.contact_person, C.address1, C.city, C.STATE, \n" +
+                                "C.city_code, B.bank_name, B.bank_ac_no, B.bank_ifcs_code, A.vendor_status, D.society_cent_cd, E.route_code, F.chilling_cent_cd, \n" +
+                                "A.object_version_number\n" +
+                                "FROM vendor_master A LEFT JOIN vendor_bank_detail B ON A.vendor_code = B.ven_cd  \n" +
+                                "JOIN vendor_regd_address C ON A.vendor_code = C.vendor_code  \n" +
+                                "JOIN society_farmer_ven_map D ON A.vendor_code = D.farmer_ven_cd \n" +
+                                "JOIN (SELECT DISTINCT society_cent_cd, route_code  FROM society_rute_map where UNIT_CD=?) E ON D.society_cent_cd = E.society_cent_cd \n" +
+                                "JOIN (SELECT DISTINCT society_cent_cd, chilling_cent_cd FROM society_chill_vend_map \n" +
+                                "where UNIT_CD=?) F ON D.society_cent_cd = F.society_cent_cd  WHERE A.ven_type = 'F' \n" +
+                                "AND A.vendor_status = 'OK' AND A.QA_STATUS = 'Y'  \n" +
+                                "AND trunc(D.TO_DT) >= trunc(SYSDATE) AND NVL(A.API_FLAG, 'N') = 'N' and upper(a.API_COMPANY) = upper(?) and   D.UNIT_CD = ? ";
 
                             String updateSql = "update vendor_master set API_REFNO=? where vendor_id=?";
 
@@ -312,9 +479,11 @@ public class RestAdapter {
                             try (PreparedStatement stmt = conn.prepareStatement(selectSql);
                                  PreparedStatement updateStmt = conn.prepareStatement(updateSql)) {
 
-                                stmt.setString(1, plantCode);
-                                stmt.setString(2, plantCode);
-                                stmt.setString(3, plantCode);
+                                // Parameter binding
+                                stmt.setString(1, plantCode); // society_rute_map
+                                stmt.setString(2, plantCode); // society_chill_vend_map
+                                stmt.setString(3, company_name); // API_COMPANY
+                                stmt.setString(4, plantCode); // society_farmer_ven_map
 
                                 try (ResultSet rs = stmt.executeQuery()) {
                                     while (rs.next()) {
@@ -353,7 +522,6 @@ public class RestAdapter {
                                         result.setObject_version_number(rs.getInt("object_version_number"));
                                         result.setVendorId(rs.getString("vendor_id"));
                                         vendorList.add(result);
-
                                         updateStmt.setString(1, sb);
                                         updateStmt.setString(2, rs.getString("vendor_id"));
                                         updateStmt.addBatch();
@@ -373,18 +541,36 @@ public class RestAdapter {
                             errorMsgObj.setRefDocNo(sb);
                             errorMsgObj.setVendorMasterDetails(vendorList);
 
-                        } 
-                        else if ("PaymentCycle".equalsIgnoreCase(masterType)) {
+                        } else if ("PaymentCycle".equalsIgnoreCase(masterType)) {
+                            // String selectSql ="select unit_cd,chilling_cent_cd,pay_cycle,pay_frm_dt,pay_to_dt,farm_migo,farm_inv_po,dsk_comm,drk_rec_po,pay_line_id,object_version_number,api_refno from paymet_cycle where UNIT_CD=?";
+
                             String selectSql =
-                                "select unit_cd,chilling_cent_cd,pay_cycle,pay_frm_dt,pay_to_dt,farm_migo,farm_inv_po,dsk_comm,drk_rec_po,pay_line_id,object_version_number,api_refno from paymet_cycle where UNIT_CD=?";
+                                "select a.unit_cd,a.chilling_cent_cd,a.pay_cycle,a.pay_frm_dt,a.pay_to_dt,a.farm_migo,a.farm_inv_po,a.dsk_comm,\n" +
+                                "a.drk_rec_po,a.pay_line_id,a.object_version_number,a.api_refno ,'FARMER' API_DATA_TYPE\n" +
+                                "from paymet_cycle a join chilling_master b on (a.chilling_cent_cd = b.chilling_cent_cd)\n" +
+                                "where NVL(A.API_FLAG, 'N') = 'N' and upper(b.API_FARMER) = upper(?) and a.UNIT_CD = ?\n" +
+                                "union all\n" +
+                                "select a.unit_cd,a.chilling_cent_cd,a.pay_cycle,a.pay_frm_dt,a.pay_to_dt,a.farm_migo,a.farm_inv_po,a.dsk_comm,\n" +
+                                "a.drk_rec_po,a.pay_line_id,a.object_version_number,a.api_refno ,'RM_RD' API_DATA_TYPE\n" +
+                                "from paymet_cycle a join chilling_master b on (a.chilling_cent_cd = b.chilling_cent_cd)\n" +
+                                "where NVL(A.API_RMRD_FLAG, 'N') = 'N' and upper(b.API_RMRD) = upper(?) and a.UNIT_CD = ?";
+
+
                             String updateSql = "update paymet_cycle set API_REFNo=? where pay_line_id=?";
 
                             ArrayList<PaymentCycleDetails> paymentList = new ArrayList<PaymentCycleDetails>();
-
+                            String docRefNo = null;
                             try (PreparedStatement stmt = conn.prepareStatement(selectSql);
                                  PreparedStatement updateStmt = conn.prepareStatement(updateSql)) {
 
-                                stmt.setString(1, plantCode);
+                                stmt.setString(1, company_name);
+                                stmt.setString(2, plantCode);
+                                stmt.setString(3, company_name);
+                                stmt.setString(4, plantCode);
+                                String api_data_type_last = null;
+
+                                int k = 0;
+                                ArrayList<String> paylineIdList = new ArrayList<>();
                                 try (ResultSet rs = stmt.executeQuery()) {
                                     while (rs.next()) {
                                         i++;
@@ -400,13 +586,39 @@ public class RestAdapter {
                                         result.setDrk_rec_po(rs.getString("drk_rec_po"));
                                         result.setObject_version_number(rs.getInt("object_version_number"));
                                         paymentList.add(result);
+                                        //                                        api_data_type = null;
+                                        //                                        api_data_type = rs.getString("API_DATA_TYPE");
+                                        //                                        updateStmt.setString(1, api_data_type + sb);
+                                        //                                        updateStmt.setString(2, rs.getString("pay_line_id"));
+                                        //                                        updateStmt.addBatch();
 
-                                        updateStmt.setString(1, sb);
+
+                                        api_data_type = null;
+                                        api_data_type = rs.getString("API_DATA_TYPE");
+                                        if (api_data_type_last != null && k == 0 &&
+                                            !api_data_type_last.equalsIgnoreCase(api_data_type)) {
+                                            docRefNo = api_data_type_last + sb + "&$" + api_data_type + sb;
+                                            k++;
+                                            System.out.println("docRefNo--->" + docRefNo);
+                                        }
+                                        paylineIdList.add(rs.getString("pay_line_id"));
+                                        updateStmt.setString(1, api_data_type + sb);
                                         updateStmt.setString(2, rs.getString("pay_line_id"));
                                         updateStmt.addBatch();
+                                        api_data_type_last = api_data_type;
                                     }
                                 }
 
+                                if (docRefNo != null) {
+                                    //  System.out.println("lineIdList.size()----->" + paylineIdList.size());
+                                    batchNoComm = "comm" + sb;
+                                    for (int j = 0; j < paylineIdList.size(); j++) {
+                                        System.out.println("Index " + j + ": " + paylineIdList.get(j));
+                                        updateStmt.setString(1, batchNoComm);
+                                        updateStmt.setString(2, paylineIdList.get(j));
+                                        updateStmt.addBatch();
+                                    }
+                                }
                                 if (i > 0) {
                                     try {
                                         updateStmt.executeBatch();
@@ -416,12 +628,15 @@ public class RestAdapter {
                                     }
                                 }
                             }
-                            errorMsgObj.setMessage("Successfully! All records has been fetched.");
-                            errorMsgObj.setRefDocNo(sb);
+                            errorMsgObj.setMessage("Successfully! All records has been fetched." + i);
+                            if (docRefNo != null) {
+                                errorMsgObj.setRefDocNo(batchNoComm);
+                            } else {
+                                errorMsgObj.setRefDocNo(api_data_type + sb);
+                            }
                             errorMsgObj.setPaymentcycledetails(paymentList);
 
-                        } 
-                        else if ("Unit".equalsIgnoreCase(masterType)) {
+                        } else if ("Unit".equalsIgnoreCase(masterType)) {
                             String selectSql =
                                 "select CODE,CITY_CODE,SBU_CODE,NAME,ADDRESS,API_REFNO from unit where CODE=?";
                             ArrayList<UnitDetails> unitList = new ArrayList<UnitDetails>();
@@ -445,18 +660,34 @@ public class RestAdapter {
                             errorMsgObj.setMessage("Successfully! All records has been fetched.");
                             errorMsgObj.setUnitdetails(unitList);
                         }
-                        
+
                         else if ("Society_Route_Map".equalsIgnoreCase(masterType)) {
+                            // String selectSql = "select LINE_ID,SOCIETY_CENT_CD,ROUTE_CODE,UNIT_CD,FROM_DATE,TO_DATE,ROUTE_TYPE,OBJECT_VERSION_NUMBER from SOCIETY_RUTE_MAP where API_FLAG is null or API_FLAG='N' and UNIT_CD=?";
+                            String docRefNo = null;
                             String selectSql =
-                                "select LINE_ID,SOCIETY_CENT_CD,ROUTE_CODE,UNIT_CD,FROM_DATE,TO_DATE,ROUTE_TYPE,OBJECT_VERSION_NUMBER from SOCIETY_RUTE_MAP where API_FLAG is null or API_FLAG='N' and UNIT_CD=?";
+                                "select a.LINE_ID,a.SOCIETY_CENT_CD,a.ROUTE_CODE,a.UNIT_CD,a.FROM_DATE,a.TO_DATE,a.ROUTE_TYPE,a.OBJECT_VERSION_NUMBER ,'FARMER' API_DATA_TYPE\n" +
+                                "from SOCIETY_RUTE_MAP a  join SOCIETY_CENTER_MST b on (a.SOCIETY_CENT_CD = b.SOCIETY_CENT_CD)\n" +
+                                "and NVL(A.API_FLAG, 'N') = 'N' and upper(b.API_FARMER) = upper(?) and a.UNIT_CD = ?\n" +
+                                "union all\n" +
+                                "select a.LINE_ID,a.SOCIETY_CENT_CD,a.ROUTE_CODE,a.UNIT_CD,a.FROM_DATE,a.TO_DATE,a.ROUTE_TYPE,a.OBJECT_VERSION_NUMBER ,'RM_RD' API_DATA_TYPE\n" +
+                                "from SOCIETY_RUTE_MAP a  join SOCIETY_CENTER_MST b on (a.SOCIETY_CENT_CD = b.SOCIETY_CENT_CD)\n" +
+                                "and NVL(A.API_RMRD_FLAG, 'N') = 'N' and upper(b.API_RMRD) = upper(?) and a.UNIT_CD = ?";
+
                             String updateSql = "update SOCIETY_RUTE_MAP set API_REFNo=? where LINE_ID=?";
 
-                            ArrayList<SocityRouteMapDetails> socityRouteMapList = new ArrayList<SocityRouteMapDetails>();
+                            ArrayList<SocityRouteMapDetails> socityRouteMapList =
+                                new ArrayList<SocityRouteMapDetails>();
 
                             try (PreparedStatement stmt = conn.prepareStatement(selectSql);
                                  PreparedStatement updateStmt = conn.prepareStatement(updateSql)) {
 
-                                stmt.setString(1, plantCode);
+                                stmt.setString(1, company_name);
+                                stmt.setString(2, plantCode);
+                                stmt.setString(3, company_name);
+                                stmt.setString(4, plantCode);
+                                String api_data_type_last = null;
+                                ArrayList<String> lineIdList = new ArrayList<>();
+                                int k = 0;
                                 try (ResultSet rs = stmt.executeQuery()) {
                                     while (rs.next()) {
                                         i++;
@@ -469,11 +700,33 @@ public class RestAdapter {
                                         result.setRouteType(rs.getString("ROUTE_TYPE"));
                                         result.setObject_version_number(rs.getInt("object_version_number"));
                                         socityRouteMapList.add(result);
-                                        updateStmt.setString(1, sb);
+                                        api_data_type = null;
+                                        api_data_type = rs.getString("API_DATA_TYPE");
+                                        if (api_data_type_last != null && k == 0 &&
+                                            !api_data_type_last.equalsIgnoreCase(api_data_type)) {
+                                            docRefNo = api_data_type_last + sb + "&$" + api_data_type + sb;
+                                            k++;
+                                            System.out.println("docRefNo--->" + docRefNo);
+                                        }
+                                        lineIdList.add(rs.getString("LINE_ID"));
+                                        updateStmt.setString(1, api_data_type + sb);
                                         updateStmt.setString(2, rs.getString("LINE_ID"));
+                                        updateStmt.addBatch();
+                                        api_data_type_last = api_data_type;
+                                    }
+                                }
+
+                                if (docRefNo != null) {
+                                    // System.out.println("lineIdList.size()----->" + lineIdList.size());
+                                    batchNoComm = "comm" + sb;
+                                    for (int j = 0; j < lineIdList.size(); j++) {
+                                        System.out.println("Index " + j + ": " + lineIdList.get(j));
+                                        updateStmt.setString(1, batchNoComm);
+                                        updateStmt.setString(2, lineIdList.get(j));
                                         updateStmt.addBatch();
                                     }
                                 }
+
 
                                 if (i > 0) {
                                     try {
@@ -484,14 +737,18 @@ public class RestAdapter {
                                     }
                                 }
                             }
-                            errorMsgObj.setMessage("Successfully! All records has been fetched.");
-                            errorMsgObj.setRefDocNo(sb);
+                            errorMsgObj.setMessage("Successfully! All records has been fetched." + i);
+                            if (docRefNo != null) {
+                                errorMsgObj.setRefDocNo(batchNoComm);
+                            } else {
+                                errorMsgObj.setRefDocNo(api_data_type + sb);
+                            }
+
                             errorMsgObj.setSocityRouteMapDetails(socityRouteMapList);
 
-                        } 
-                        
-                    } 
-                    else {
+                        }
+
+                    } else {
                         String tableName = null;
                         if ("Society".equalsIgnoreCase(masterType)) {
                             tableName = "society_center_mst";
@@ -505,10 +762,9 @@ public class RestAdapter {
                             tableName = "paymet_cycle";
                         } else if ("Unit".equalsIgnoreCase(masterType)) {
                             tableName = "unit";
+                        } else if ("Society_Route_Map".equalsIgnoreCase(masterType)) {
+                            tableName = "SOCIETY_RUTE_MAP";
                         }
-                        else if ("Society_Route_Map".equalsIgnoreCase(masterType)) {
-                                tableName = "SOCIETY_RUTE_MAP";
-                                }
 
                         if (tableName != null) {
                             int status = updateApiStatus(tableName, refdocNo);
@@ -883,7 +1139,7 @@ public class RestAdapter {
                                 jsonobjectDtl.getString("Measurement_Mode") + "','" + jsonobjectDtl.getString("SHIFT") +
                                 "','" + jsonobjectDtl.getString("RATE") + "','" + jsonobjectDtl.getString("itemCode") +
                                 "'," + "'0','0','E','Admin',SYSDATE,'Admin',SYSDATE)";
-                          //  System.out.println("insertDetailsQuery--" + insertDetailsQuery);
+                            //  System.out.println("insertDetailsQuery--" + insertDetailsQuery);
                             stmt2.addBatch(insertDetailsQuery);
                         }
                     }
@@ -985,10 +1241,18 @@ public class RestAdapter {
         int status = 0;
         Connection conn = null;
         Statement stmt = null;
+        String updateQuery = null;
         try {
             conn = getStartConnection();
             stmt = conn.createStatement();
-            String updateQuery = "update " + tableName + " set API_FLAG='Y' where API_REFNO='" + refDocNo + "'";
+            if (refDocNo.contains("RM_RD")) {
+                updateQuery = "update " + tableName + " set API_RMRD_FLAG='Y' where API_REFNO='" + refDocNo + "'";
+            } else if (refDocNo.contains("comm")) {
+                updateQuery =
+                    "update " + tableName + " set API_FLAG='Y',API_RMRD_FLAG='Y' where API_REFNO='" + refDocNo + "'";
+            } else {
+                updateQuery = "update " + tableName + " set API_FLAG='Y' where API_REFNO='" + refDocNo + "'";
+            }
             System.out.println("updateQuery--" + updateQuery);
             status = stmt.executeUpdate(updateQuery);
             conn.commit();
@@ -1102,10 +1366,13 @@ public class RestAdapter {
             //            String jsonInputString =
             //                "{\"user\":\"Admin\",\"password\":\"Admin@123\",\"collectiontype\":\"vendor\",\"refdoc_no\":\"0\"}";
             //  String jsonInputString ="{\"user\":\"Admin\",\"password\":\"Admin@123\",\"collectiontype\":\"vendor\",\"refdoc_no\":\"0\",\"unitCode\":\"" + unitCodeFromPage + "\"}";
-//            String jsonInputString =
-//                "{\"user\":\"" + userName + "\",\"password\":\"" + password +
-//                "\",\"collectiontype\":\"vendor\",\"refdoc_no\":\"0\",\"unitCode\":\"" + unitCodeFromPage + "\"}";
-                  String jsonInputString ="{\"user\":\"" + userName +"\",\"password\":\"" + password +"\",\"collectiontype\":\"vendor\"" +",\"refdoc_no\":\"0\"" +",\"Plant_Code\":\"" + unitCodeFromPage +"\",\"company_name\":\"" + company_name + "\"}";
+            //            String jsonInputString =
+            //                "{\"user\":\"" + userName + "\",\"password\":\"" + password +
+            //                "\",\"collectiontype\":\"vendor\",\"refdoc_no\":\"0\",\"unitCode\":\"" + unitCodeFromPage + "\"}";
+            String jsonInputString =
+                "{\"user\":\"" + userName + "\",\"password\":\"" + password + "\",\"collectiontype\":\"vendor\"" +
+                ",\"refdoc_no\":\"0\"" + ",\"Plant_Code\":\"" + unitCodeFromPage + "\",\"company_name\":\"" +
+                company_name + "\"}";
             try (OutputStream os = con.getOutputStream()) {
                 byte[] input = jsonInputString.getBytes("utf-8");
                 os.write(input, 0, input.length);
@@ -1356,7 +1623,7 @@ public class RestAdapter {
                                     "'0','0','E','" + empCode + "',SYSDATE,'" + empCode + "',SYSDATE,'" + ApiRefno +
                                     "','Y','" + primeryId + "','" + can + "','" + route_Code + "','" + company_name +
                                     "')";
-                               // System.out.println("insertDetailsQuery--" + insertDetailsQuery);
+                                // System.out.println("insertDetailsQuery--" + insertDetailsQuery);
                                 stmt2.addBatch(insertDetailsQuery);
                             } catch (Exception ex) {
                                 errorMsgObj.setStatusCode(500);
@@ -1532,7 +1799,10 @@ public class RestAdapter {
         if (success && !refDocNo.isEmpty()) {
             System.out.println("API Message: " + message);
             System.out.println("Reference Document No: " + refDocNo);
-            String jsonInputString ="{\"user\":\"" + userName +"\",\"password\":\"" + password +"\",\"collectiontype\":\"vendor\"" +",\"refdoc_no\":\"0\"" +",\"unitCode\":\"" + unitCodeFromPage +"\",\"company_name\":\"" + company_name + "\"}";
+            String jsonInputString =
+                "{\"user\":\"" + userName + "\",\"password\":\"" + password + "\",\"collectiontype\":\"vendor\"" +
+                ",\"refdoc_no\":\"0\"" + ",\"unitCode\":\"" + unitCodeFromPage + "\",\"company_name\":\"" +
+                company_name + "\"}";
             try {
                 callPostAcknowledgementApi(api_url, jsonInputString);
             } catch (IOException e) {
@@ -1592,10 +1862,13 @@ public class RestAdapter {
             con.setDoOutput(true);
             //            String jsonInputString =
             //                "{\"user\":\"Admin\",\"password\":\"Admin@123\",\"collectiontype\":\"RMRD\",\"refdoc_no\":\"0\"}";
-//            String jsonInputString =
-//                "{\"user\":\"" + userName + "\",\"password\":\"" + password +
-//                "\",\"collectiontype\":\"RMRD\",\"refdoc_no\":\"0\",\"unitCode\":\"" + unitCodeFromPage + "\"}";
-            String jsonInputString ="{\"user\":\"" + userName +"\",\"password\":\"" + password +"\",\"collectiontype\":\"RMRD\"" +",\"refdoc_no\":\"0\"" +",\"Plant_Code\":\"" + unitCodeFromPage +"\",\"company_name\":\"" + company_name + "\"}";
+            //            String jsonInputString =
+            //                "{\"user\":\"" + userName + "\",\"password\":\"" + password +
+            //                "\",\"collectiontype\":\"RMRD\",\"refdoc_no\":\"0\",\"unitCode\":\"" + unitCodeFromPage + "\"}";
+            String jsonInputString =
+                "{\"user\":\"" + userName + "\",\"password\":\"" + password + "\",\"collectiontype\":\"RMRD\"" +
+                ",\"refdoc_no\":\"0\"" + ",\"Plant_Code\":\"" + unitCodeFromPage + "\",\"company_name\":\"" +
+                company_name + "\"}";
             try (OutputStream os = con.getOutputStream()) {
                 byte[] input = jsonInputString.getBytes("utf-8");
                 os.write(input, 0, input.length);
@@ -1918,7 +2191,7 @@ public class RestAdapter {
                                     primeryId + "','" + route_Code + "','" + rcans + "','" + acans + "','" + sampleid +
                                     "',null," + rejecT_QTY + ",'" + adulteration_STATUS + "','" + remark + "','" +
                                     company_name + "')";
-                               // System.out.println("insertDetailsQuery--" + insertDetailsQuery);
+                                // System.out.println("insertDetailsQuery--" + insertDetailsQuery);
 
                                 stmt2.addBatch(insertDetailsQuery);
                             } catch (Exception ex) {
@@ -2095,7 +2368,10 @@ public class RestAdapter {
         if (success && !refDocNo.isEmpty()) {
             System.out.println("API Message: " + message);
             System.out.println("Reference Document No: " + refDocNo);
-            String jsonInputString ="{\"user\":\"" + userName +"\",\"password\":\"" + password +"\",\"collectiontype\":\"RMRD\"" +",\"refdoc_no\":\"0\"" +",\"unitCode\":\"" + unitCodeFromPage +"\",\"company_name\":\"" + company_name + "\"}";
+            String jsonInputString =
+                "{\"user\":\"" + userName + "\",\"password\":\"" + password + "\",\"collectiontype\":\"RMRD\"" +
+                ",\"refdoc_no\":\"0\"" + ",\"unitCode\":\"" + unitCodeFromPage + "\",\"company_name\":\"" +
+                company_name + "\"}";
             try {
                 callPostAcknowledgementApi(urlFromTable, jsonInputString);
             } catch (IOException e) {
@@ -2452,7 +2728,7 @@ public class RestAdapter {
                                     "'0','0','E','" + empCode + "',SYSDATE,'Admin',SYSDATE,'" + ApiRefno + "','Y','" +
                                     primeryId + "','" + route_Code + "','" + rcans + "','" + acans + "','" + sampleid +
                                     "',null)";
-                               // System.out.println("insertDetailsQuery--" + insertDetailsQuery);
+                                // System.out.println("insertDetailsQuery--" + insertDetailsQuery);
 
                                 stmt2.addBatch(insertDetailsQuery);
                             } catch (Exception ex) {
