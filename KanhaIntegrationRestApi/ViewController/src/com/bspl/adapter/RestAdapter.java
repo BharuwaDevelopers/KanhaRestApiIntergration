@@ -19,6 +19,8 @@ import java.util.ArrayList;
 
 import com.google.gson.Gson;
 
+import com.google.gson.GsonBuilder;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileWriter;
@@ -60,7 +62,6 @@ public class RestAdapter {
         "{\"status\": \"error\", \"message\": \"api-key parameter is required\"}";
 
     public String getMasterDetails(String apiKey, String mstDetails) throws JSONException, Exception {
-
         String batchNoComm = null;
         ErrorMsg errorMsgObj = new ErrorMsg();
 
@@ -303,21 +304,51 @@ public class RestAdapter {
                                     while (rs.next()) {
                                         i++;
                                         ChillingMstDetails result = new ChillingMstDetails();
-                                        result.setUnit_cd(rs.getString("unit_cd"));
-                                        result.setChilling_cent_cd(rs.getString("chilling_cent_cd"));
-                                        result.setChilling_cent_desp(rs.getString("chilling_cent_desp"));
-                                        result.setAddress(rs.getString("address"));
-                                        result.setCity_cd(rs.getString("city_cd"));
-                                        result.setDistrict_cd(rs.getString("district_cd"));
-                                        result.setPhone_no(rs.getString("phone_no"));
-                                        result.setEmail(rs.getString("email"));
-                                        result.setGst_no(rs.getString("gst_no"));
-                                        result.setPan_no(rs.getString("pan_no"));
-                                        result.setContact_person(rs.getString("contact_person"));
-                                        result.setFssi_license_no(rs.getString("fssi_license_no"));
-                                        result.setOld_chilling_cent_cd(rs.getString("old_chilling_cent_cd"));
-                                        result.setOwn_comp_flg(rs.getString("own_comp_flg"));
-                                        result.setStatus(rs.getString("status"));
+                                        String unitCd = rs.getString("unit_cd");
+                                        result.setUnit_cd(unitCd == null || unitCd.isEmpty() ? " " : unitCd);
+
+                                        String chillingCentCd = rs.getString("chilling_cent_cd");
+                                        result.setChilling_cent_cd(chillingCentCd == null || chillingCentCd.isEmpty() ? " " : chillingCentCd);
+
+                                        String chillingCentDescp = rs.getString("chilling_cent_desp");
+                                        result.setChilling_cent_desp(chillingCentDescp == null || chillingCentDescp.isEmpty() ? " " : chillingCentDescp);
+
+                                        String address = rs.getString("address");
+                                        result.setAddress(address == null || address.isEmpty() ? " " : address);
+
+                                        String cityCd = rs.getString("city_cd");
+                                        result.setCity_cd(cityCd == null || cityCd.isEmpty() ? " " : cityCd);
+
+                                        String districtCd = rs.getString("district_cd");
+                                        result.setDistrict_cd(districtCd == null || districtCd.isEmpty() ? " " : districtCd);
+
+                                        String phoneNo = rs.getString("phone_no");
+                                        result.setPhone_no(phoneNo == null || phoneNo.isEmpty() ? " " : phoneNo);
+
+                                        String email = rs.getString("email");
+                                        result.setEmail(email == null || email.isEmpty() ? " " : email);
+
+                                        String gstNo = rs.getString("gst_no");
+                                        result.setGst_no(gstNo == null || gstNo.isEmpty() ? " " : gstNo);
+
+                                        String panNo = rs.getString("pan_no");
+                                        result.setPan_no(panNo == null || panNo.isEmpty() ? " " : panNo);
+
+                                        String contactPerson = rs.getString("contact_person");
+                                        result.setContact_person(contactPerson == null || contactPerson.isEmpty() ? " " : contactPerson);
+
+                                        String fssiLicenseNo = rs.getString("fssi_license_no");
+                                        result.setFssi_license_no(fssiLicenseNo == null || fssiLicenseNo.isEmpty() ? " " : fssiLicenseNo);
+
+                                        String oldChillingCentCd = rs.getString("old_chilling_cent_cd");
+                                        result.setOld_chilling_cent_cd(oldChillingCentCd == null || oldChillingCentCd.isEmpty() ? " " : oldChillingCentCd);
+
+                                        String ownCompFlg = rs.getString("own_comp_flg");
+                                        result.setOwn_comp_flg(ownCompFlg == null || ownCompFlg.isEmpty() ? " " : ownCompFlg);
+
+                                        String status = rs.getString("status");
+                                        result.setStatus(status == null || status.isEmpty() ? " " : status);
+
                                         result.setObject_version_number(rs.getInt("object_version_number"));
                                         chillingList.add(result);
 
@@ -327,7 +358,7 @@ public class RestAdapter {
                                             !api_data_type_last.equalsIgnoreCase(api_data_type)) {
                                             docRefNo = api_data_type_last + sb + "&$" + api_data_type + sb;
                                             k++;
-                                            System.out.println("docRefNo--->" + docRefNo);
+                                           // System.out.println("docRefNo--->" + docRefNo);
                                         }
                                         chilling_cent_cdIdList.add(rs.getString("chilling_cent_cd"));
                                         updateStmt.setString(1, api_data_type + sb);
@@ -400,16 +431,34 @@ public class RestAdapter {
                                     while (rs.next()) {
                                         i++;
                                         RouteMasterDetails result = new RouteMasterDetails();
-                                        result.setRoute_code(rs.getString("route_code"));
-                                        result.setRoute_descp(rs.getString("route_descp"));
-                                        result.setRoute_duration_frm(rs.getString("route_duration_frm"));
-                                        result.setRoute_duration_to(rs.getString("route_duration_to"));
-                                        result.setChilling_cent_cd(rs.getString("chilling_cent_cd"));
-                                        result.setStatus(rs.getString("status"));
+                                        String routeCode = rs.getString("route_code");
+                                        result.setRoute_code(routeCode == null || routeCode.isEmpty() ? " " : routeCode);
+
+                                        String routeDescp = rs.getString("route_descp");
+                                        result.setRoute_descp(routeDescp == null || routeDescp.isEmpty() ? " " : routeDescp);
+
+                                        String routeDurationFrm = rs.getString("route_duration_frm");
+                                        result.setRoute_duration_frm(routeDurationFrm == null || routeDurationFrm.isEmpty() ? " " : routeDurationFrm);
+
+                                        String routeDurationTo = rs.getString("route_duration_to");
+                                        result.setRoute_duration_to(routeDurationTo == null || routeDurationTo.isEmpty() ? " " : routeDurationTo);
+
+                                        String chillingCentCd = rs.getString("chilling_cent_cd");
+                                        result.setChilling_cent_cd(chillingCentCd == null || chillingCentCd.isEmpty() ? " " : chillingCentCd);
+
+                                        String status = rs.getString("status");
+                                        result.setStatus(status == null || status.isEmpty() ? " " : status);
+
                                         result.setObject_version_number(rs.getInt("object_version_number"));
-                                        result.setMgr_distance(rs.getString("mgr_distance"));
-                                        result.setEvng_distance(rs.getString("evng_distance"));
-                                        result.setUnitCode(rs.getString("UNIT_CD"));
+
+                                        String mgrDistance = rs.getString("mgr_distance");
+                                        result.setMgr_distance(mgrDistance == null || mgrDistance.isEmpty() ? " " : mgrDistance);
+
+                                        String evngDistance = rs.getString("evng_distance");
+                                        result.setEvng_distance(evngDistance == null || evngDistance.isEmpty() ? " " : evngDistance);
+
+                                        String unitCode = rs.getString("UNIT_CD");
+                                        result.setUnitCode(unitCode == null || unitCode.isEmpty() ? " " : unitCode);
                                         routeList.add(result);
                                         api_data_type = null;
                                         api_data_type = rs.getString("API_DATA_TYPE");
@@ -417,7 +466,7 @@ public class RestAdapter {
                                             !api_data_type_last.equalsIgnoreCase(api_data_type)) {
                                             docRefNo = api_data_type_last + sb + "&$" + api_data_type + sb;
                                             k++;
-                                            System.out.println("docRefNo--->" + docRefNo);
+                                          //  System.out.println("docRefNo--->" + docRefNo);
                                         }
                                         routeIdList.add(rs.getString("route_code"));
                                         updateStmt.setString(1, api_data_type + sb);
@@ -428,10 +477,10 @@ public class RestAdapter {
                                 }
 
                                 if (docRefNo != null) {
-                                    System.out.println("lineIdList.size()----->" + routeIdList.size());
+                                   // System.out.println("lineIdList.size()----->" + routeIdList.size());
                                     batchNoComm = "comm" + sb;
                                     for (int j = 0; j < routeIdList.size(); j++) {
-                                        System.out.println("Index " + j + ": " + routeIdList.get(j));
+                                       // System.out.println("Index " + j + ": " + routeIdList.get(j));
                                         updateStmt.setString(1, batchNoComm);
                                         updateStmt.setString(2, routeIdList.get(j));
                                         updateStmt.addBatch();
@@ -489,38 +538,82 @@ public class RestAdapter {
                                     while (rs.next()) {
                                         i++;
                                         VendorMasterDetails result = new VendorMasterDetails();
-                                        result.setVendor_code(rs.getString("vendor_code"));
-                                        result.setVendor_name(rs.getString("vendor_name"));
-                                        result.setRegisteration_date(rs.getString("registeration_date"));
-                                        result.setPan_no(rs.getString("pan_no"));
-                                        result.setGst_reg_no(rs.getString("gst_reg_no"));
-                                        result.setAadhar_card(rs.getString("aadhar_card"));
-                                        result.setFather_husband_name(rs.getString("father_husband_name"));
-                                        if (rs.getString("farmer_local_code") == null ||
-                                            rs.getString("farmer_local_code").isEmpty()) {
-                                            result.setFarmer_local_code(" ");
-                                        } else {
-                                            result.setFarmer_local_code(rs.getString("farmer_local_code"));
-                                        }
+                                        String vendorCode = rs.getString("vendor_code");
+                                        result.setVendor_code(vendorCode == null || vendorCode.isEmpty() ? " " : vendorCode);
 
-                                        result.setCast_category(rs.getString("cast_category"));
-                                        result.setSex_gender(rs.getString("sex_gender"));
-                                        result.setVen_type_code(rs.getString("ven_type_code"));
-                                        result.setVen_type(rs.getString("ven_type"));
-                                        result.setContact_person(rs.getString("contact_person"));
-                                        result.setAddress1(rs.getString("address1"));
-                                        result.setCity(rs.getString("city"));
-                                        result.setSTATE(rs.getString("STATE"));
-                                        result.setCity_code(rs.getString("city_code"));
-                                        result.setBank_name(rs.getString("bank_name"));
-                                        result.setBank_ac_no(rs.getString("bank_ac_no"));
-                                        result.setBank_ifcs_code(rs.getString("bank_ifcs_code"));
-                                        result.setVendor_status(rs.getString("vendor_status"));
-                                        result.setSociety_cent_cd(rs.getString("society_cent_cd"));
-                                        result.setRoute_code(rs.getString("route_code"));
-                                        result.setChilling_cent_cd(rs.getString("chilling_cent_cd"));
+                                        String vendorName = rs.getString("vendor_name");
+                                        result.setVendor_name(vendorName == null || vendorName.isEmpty() ? " " : vendorName);
+
+                                        String registrationDate = rs.getString("registeration_date");
+                                        result.setRegisteration_date(registrationDate == null || registrationDate.isEmpty() ? " " : registrationDate);
+
+                                        String panNo = rs.getString("pan_no");
+                                        result.setPan_no(panNo == null || panNo.isEmpty() ? " " : panNo);
+
+                                        String gstRegNo = rs.getString("gst_reg_no");
+                                        result.setGst_reg_no(gstRegNo == null || gstRegNo.isEmpty() ? " " : gstRegNo);
+
+                                        String aadharCard = rs.getString("aadhar_card");
+                                        result.setAadhar_card(aadharCard == null || aadharCard.isEmpty() ? " " : aadharCard);
+
+                                        String fatherHusbandName = rs.getString("father_husband_name");
+                                        result.setFather_husband_name(fatherHusbandName == null || fatherHusbandName.isEmpty() ? " " : fatherHusbandName);
+
+                                        String farmerLocalCode = rs.getString("farmer_local_code");
+                                        result.setFarmer_local_code(farmerLocalCode == null || farmerLocalCode.isEmpty() ? " " : farmerLocalCode);
+
+                                        String castCategory = rs.getString("cast_category");
+                                        result.setCast_category(castCategory == null || castCategory.isEmpty() ? " " : castCategory);
+
+                                        String sexGender = rs.getString("sex_gender");
+                                        result.setSex_gender(sexGender == null || sexGender.isEmpty() ? " " : sexGender);
+
+                                        String venTypeCode = rs.getString("ven_type_code");
+                                        result.setVen_type_code(venTypeCode == null || venTypeCode.isEmpty() ? " " : venTypeCode);
+
+                                        String venType = rs.getString("ven_type");
+                                        result.setVen_type(venType == null || venType.isEmpty() ? " " : venType);
+
+                                        String contactPerson = rs.getString("contact_person");
+                                        result.setContact_person(contactPerson == null || contactPerson.isEmpty() ? " " : contactPerson);
+
+                                        String address1 = rs.getString("address1");
+                                        result.setAddress1(address1 == null || address1.isEmpty() ? " " : address1);
+
+                                        String city = rs.getString("city");
+                                        result.setCity(city == null || city.isEmpty() ? " " : city);
+
+                                        String state = rs.getString("STATE");
+                                        result.setSTATE(state == null || state.isEmpty() ? " " : state);
+
+                                        String cityCode = rs.getString("city_code");
+                                        result.setCity_code(cityCode == null || cityCode.isEmpty() ? " " : cityCode);
+
+                                        String bankName = rs.getString("bank_name");
+                                        result.setBank_name(bankName == null || bankName.isEmpty() ? " " : bankName);
+
+                                        String bankAcNo = rs.getString("bank_ac_no");
+                                        result.setBank_ac_no(bankAcNo == null || bankAcNo.isEmpty() ? " " : bankAcNo);
+
+                                        String bankIfcsCode = rs.getString("bank_ifcs_code");
+                                        result.setBank_ifcs_code(bankIfcsCode == null || bankIfcsCode.isEmpty() ? " " : bankIfcsCode);
+
+                                        String vendorStatus = rs.getString("vendor_status");
+                                        result.setVendor_status(vendorStatus == null || vendorStatus.isEmpty() ? " " : vendorStatus);
+
+                                        String societyCentCd = rs.getString("society_cent_cd");
+                                        result.setSociety_cent_cd(societyCentCd == null || societyCentCd.isEmpty() ? " " : societyCentCd);
+
+                                        String routeCode = rs.getString("route_code");
+                                        result.setRoute_code(routeCode == null || routeCode.isEmpty() ? " " : routeCode);
+
+                                        String chillingCentCd = rs.getString("chilling_cent_cd");
+                                        result.setChilling_cent_cd(chillingCentCd == null || chillingCentCd.isEmpty() ? " " : chillingCentCd);
+
                                         result.setObject_version_number(rs.getInt("object_version_number"));
-                                        result.setVendorId(rs.getString("vendor_id"));
+
+                                        String vendorId = rs.getString("vendor_id");
+                                        result.setVendorId(vendorId == null || vendorId.isEmpty() ? " " : vendorId);
                                         vendorList.add(result);
                                         updateStmt.setString(1, sb);
                                         updateStmt.setString(2, rs.getString("vendor_id"));
@@ -575,15 +668,33 @@ public class RestAdapter {
                                     while (rs.next()) {
                                         i++;
                                         PaymentCycleDetails result = new PaymentCycleDetails();
-                                        result.setUnit_cd(rs.getString("unit_cd"));
-                                        result.setChilling_cent_cd(rs.getString("chilling_cent_cd"));
-                                        result.setPay_cycle(rs.getString("pay_cycle"));
-                                        result.setPay_frm_dt(rs.getString("pay_frm_dt"));
-                                        result.setPay_to_dt(rs.getString("pay_to_dt"));
-                                        result.setFarm_migo(rs.getString("farm_migo"));
-                                        result.setFarm_inv_po(rs.getString("farm_inv_po"));
-                                        result.setDsk_comm(rs.getString("dsk_comm"));
-                                        result.setDrk_rec_po(rs.getString("drk_rec_po"));
+                                        String unitCd = rs.getString("unit_cd");
+                                        result.setUnit_cd(unitCd == null || unitCd.isEmpty() ? " " : unitCd);
+
+                                        String chillingCentCd = rs.getString("chilling_cent_cd");
+                                        result.setChilling_cent_cd(chillingCentCd == null || chillingCentCd.isEmpty() ? " " : chillingCentCd);
+
+                                        String payCycle = rs.getString("pay_cycle");
+                                        result.setPay_cycle(payCycle == null || payCycle.isEmpty() ? " " : payCycle);
+
+                                        String payFrmDt = rs.getString("pay_frm_dt");
+                                        result.setPay_frm_dt(payFrmDt == null || payFrmDt.isEmpty() ? " " : payFrmDt);
+
+                                        String payToDt = rs.getString("pay_to_dt");
+                                        result.setPay_to_dt(payToDt == null || payToDt.isEmpty() ? " " : payToDt);
+
+                                        String farmMigo = rs.getString("farm_migo");
+                                        result.setFarm_migo(farmMigo == null || farmMigo.isEmpty() ? " " : farmMigo);
+
+                                        String farmInvPo = rs.getString("farm_inv_po");
+                                        result.setFarm_inv_po(farmInvPo == null || farmInvPo.isEmpty() ? " " : farmInvPo);
+
+                                        String dskComm = rs.getString("dsk_comm");
+                                        result.setDsk_comm(dskComm == null || dskComm.isEmpty() ? " " : dskComm);
+
+                                        String drkRecPo = rs.getString("drk_rec_po");
+                                        result.setDrk_rec_po(drkRecPo == null || drkRecPo.isEmpty() ? " " : drkRecPo);
+
                                         result.setObject_version_number(rs.getInt("object_version_number"));
                                         paymentList.add(result);
                                         //                                        api_data_type = null;
@@ -599,7 +710,7 @@ public class RestAdapter {
                                             !api_data_type_last.equalsIgnoreCase(api_data_type)) {
                                             docRefNo = api_data_type_last + sb + "&$" + api_data_type + sb;
                                             k++;
-                                            System.out.println("docRefNo--->" + docRefNo);
+                                          //  System.out.println("docRefNo--->" + docRefNo);
                                         }
                                         paylineIdList.add(rs.getString("pay_line_id"));
                                         updateStmt.setString(1, api_data_type + sb);
@@ -613,7 +724,7 @@ public class RestAdapter {
                                     //  System.out.println("lineIdList.size()----->" + paylineIdList.size());
                                     batchNoComm = "comm" + sb;
                                     for (int j = 0; j < paylineIdList.size(); j++) {
-                                        System.out.println("Index " + j + ": " + paylineIdList.get(j));
+                                       // System.out.println("Index " + j + ": " + paylineIdList.get(j));
                                         updateStmt.setString(1, batchNoComm);
                                         updateStmt.setString(2, paylineIdList.get(j));
                                         updateStmt.addBatch();
@@ -647,12 +758,23 @@ public class RestAdapter {
                                     while (rs.next()) {
                                         i++;
                                         UnitDetails result = new UnitDetails();
-                                        result.setUnitCode(rs.getString("CODE"));
-                                        result.setCityCode(rs.getString("CITY_CODE"));
-                                        result.setSbuCode(rs.getString("SBU_CODE"));
-                                        result.setUnitName(rs.getString("NAME"));
-                                        result.setUnitAddress(rs.getString("ADDRESS"));
-                                        result.setApiRefno(rs.getString("API_REFNO"));
+                                        String unitCode = rs.getString("CODE");
+                                        result.setUnitCode(unitCode == null || unitCode.isEmpty() ? " " : unitCode);
+
+                                        String cityCode = rs.getString("CITY_CODE");
+                                        result.setCityCode(cityCode == null || cityCode.isEmpty() ? " " : cityCode);
+
+                                        String sbuCode = rs.getString("SBU_CODE");
+                                        result.setSbuCode(sbuCode == null || sbuCode.isEmpty() ? " " : sbuCode);
+
+                                        String unitName = rs.getString("NAME");
+                                        result.setUnitName(unitName == null || unitName.isEmpty() ? " " : unitName);
+
+                                        String unitAddress = rs.getString("ADDRESS");
+                                        result.setUnitAddress(unitAddress == null || unitAddress.isEmpty() ? " " : unitAddress);
+
+                                        String apiRefno = rs.getString("API_REFNO");
+                                        result.setApiRefno(apiRefno == null || apiRefno.isEmpty() ? " " : apiRefno);
                                         unitList.add(result);
                                     }
                                 }
@@ -692,12 +814,24 @@ public class RestAdapter {
                                     while (rs.next()) {
                                         i++;
                                         SocityRouteMapDetails result = new SocityRouteMapDetails();
-                                        result.setUnitCd(rs.getString("UNIT_CD"));
-                                        result.setSocietyCentCd(rs.getString("SOCIETY_CENT_CD"));
-                                        result.setRouteCode(rs.getString("ROUTE_CODE"));
-                                        result.setFromDate(rs.getString("FROM_DATE"));
-                                        result.setToDate(rs.getString("TO_DATE"));
-                                        result.setRouteType(rs.getString("ROUTE_TYPE"));
+                                        String unitCd = rs.getString("UNIT_CD");
+                                        result.setUnitCd(unitCd == null || unitCd.isEmpty() ? " " : unitCd);
+
+                                        String societyCentCd = rs.getString("SOCIETY_CENT_CD");
+                                        result.setSocietyCentCd(societyCentCd == null || societyCentCd.isEmpty() ? " " : societyCentCd);
+
+                                        String routeCode = rs.getString("ROUTE_CODE");
+                                        result.setRouteCode(routeCode == null || routeCode.isEmpty() ? " " : routeCode);
+
+                                        String fromDate = rs.getString("FROM_DATE");
+                                        result.setFromDate(fromDate == null || fromDate.isEmpty() ? " " : fromDate);
+
+                                        String toDate = rs.getString("TO_DATE");
+                                        result.setToDate(toDate == null || toDate.isEmpty() ? " " : toDate);
+
+                                        String routeType = rs.getString("ROUTE_TYPE");
+                                        result.setRouteType(routeType == null || routeType.isEmpty() ? " " : routeType);
+
                                         result.setObject_version_number(rs.getInt("object_version_number"));
                                         socityRouteMapList.add(result);
                                         api_data_type = null;
@@ -720,7 +854,7 @@ public class RestAdapter {
                                     // System.out.println("lineIdList.size()----->" + lineIdList.size());
                                     batchNoComm = "comm" + sb;
                                     for (int j = 0; j < lineIdList.size(); j++) {
-                                        System.out.println("Index " + j + ": " + lineIdList.get(j));
+                                        //System.out.println("Index " + j + ": " + lineIdList.get(j));
                                         updateStmt.setString(1, batchNoComm);
                                         updateStmt.setString(2, lineIdList.get(j));
                                         updateStmt.addBatch();
